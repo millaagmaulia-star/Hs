@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <!-- Collapsed Mini Pill -->
+    <LinearLayout
+        android:id="@+id/collapsedPill"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_floating_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/pillStatusDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@color/studio_emerald" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/space_grotesk"
+            android:text="@string/floating_header_title"
+            android:textColor="@color/studio_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Expanded Floating DSP & Lyrics Panel -->
+    <LinearLayout
+        android:id="@+id/expandedContainer"
+        android:layout_width="304dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_floating_panel"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- Draggable Header -->
+        <LinearLayout
+            android:id="@+id/floatingHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/space_grotesk"
+                android:text="@string/floating_header_title"
+                android:textColor="@color/studio_cyan"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLiveStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/jetbrains_mono"
+                android:text="@string/floating_status_live"
+                android:textColor="@color/studio_emerald"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBypass"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:background="@drawable/bg_preset_btn"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/floating_btn_bypass"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_text_primary"
+                android:textSize="11sp" />
+
+            <ImageButton
+                android:id="@+id/btnCollapse"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_floating_collapse"
+                android:src="@android:drawable/arrow_down_float"
+                android:tint="@color/studio_text_secondary" />
+
+            <ImageButton
+                android:id="@+id/btnClose"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_floating_close"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:tint="@color/studio_magenta" />
+        </LinearLayout>
+
+        <!-- Real-Time L/R Level Meters -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="16dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:text="L"
+                    android:textColor="@color/studio_text_secondary"
+                    android:textSize="10sp" />
+
+                <ProgressBar
+                    android:id="@+id/progressMeterL"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/progress_meter_lr" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="16dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:text="R"
+                    android:textColor="@color/studio_text_secondary"
+                    android:textSize="10sp" />
+
+                <ProgressBar
+                    android:id="@+id/progressMeterR"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/progress_meter_lr" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 3 One-Touch Presets -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnPresetPop"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_preset_btn"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:minHeight="0dp"
+                android:padding="4dp"
+                android:text="@string/preset_pop_ballad"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_text_primary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/btnPresetDangdut"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_preset_btn"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:minHeight="0dp"
+                android:padding="4dp"
+                android:text="@string/preset_dangdut_koplo"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_text_primary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/btnPresetMc"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_preset_btn"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:minHeight="0dp"
+                android:padding="4dp"
+                android:text="@string/preset_mc_talk"
+                android:textAllCaps="false"
+                android:textColor="@color/studio_text_primary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <!-- Quick Gain & Reverb Sliders -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/floating_label_gain"
+                android:textColor="@color/studio_text_secondary"
+                android:textSize="11sp" />
+
+            <SeekBar
+                android:id="@+id/seekMasterGain"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="200"
+                android:progress="100"
+                android:progressTint="@color/studio_cyan"
+                android:thumbTint="@color/studio_cyan" />
+
+            <TextView
+                android:id="@+id/tvGainVal"
+                android:layout_width="42dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:gravity="end"
+                android:text="100%"
+                android:textColor="@color/studio_text_primary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:text="@string/floating_label_reverb"
+                android:textColor="@color/studio_text_secondary"
+                android:textSize="11sp" />
+
+            <SeekBar
+                android:id="@+id/seekReverb"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="40"
+                android:progress="20"
+                android:progressTint="@color/studio_magenta"
+                android:thumbTint="@color/studio_magenta" />
+
+            <TextView
+                android:id="@+id/tvReverbVal"
+                android:layout_width="42dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono"
+                android:gravity="end"
+                android:text="20%"
+                android:textColor="@color/studio_text_primary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Karaoke Teleprompter Lyrics Box -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FF0B0E14"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <TextView
+                android:id="@+id/tvLyricsCurrent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:gravity="center"
+                android:maxLines="2"
+                android:text="@string/floating_lyrics_empty"
+                android:textColor="@color/studio_cyan"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLyricsNext"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="@color/studio_text_secondary"
+                android:textSize="11sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnLyricPrev"
+                    android:layout_width="40dp"
+                    android:layout_height="34dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_lyrics_prev"
+                    android:src="@android:drawable/ic_media_previous"
+                    android:tint="@color/studio_text_secondary" />
+
+                <ImageButton
+                    android:id="@+id/btnLyricPlayPause"
+                    android:layout_width="44dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_lyrics_play_pause"
+                    android:src="@android:drawable/ic_media_play"
+                    android:tint="@color/studio_cyan" />
+
+                <ImageButton
+                    android:id="@+id/btnLyricNext"
+                    android:layout_width="40dp"
+                    android:layout_height="34dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_lyrics_next"
+                    android:src="@android:drawable/ic_media_next"
+                    android:tint="@color/studio_text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

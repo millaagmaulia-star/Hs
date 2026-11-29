@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">liveRSP</string>
+    <string name="app_subtitle">LiveKaraokeMixer • 48kHz Real-Time C++ DSP</string>
+
+    <!-- Notification & Service -->
+    <string name="notification_channel_name">liveRSP Audio DSP Engine</string>
+    <string name="notification_channel_desc">Menjaga mesin pemrosesan audio real-time dan jendela mengambang tetap aktif saat live.</string>
+    <string name="notification_title">liveRSP Aktif (48kHz Stereo)</string>
+    <string name="notification_text_running">DSP Mixer berjalan real-time. Ketuk untuk membuka kontrol.</string>
+    <string name="notification_action_stop">Hentikan</string>
+
+    <!-- Presets -->
+    <string name="preset_pop_ballad">Pop/Balada</string>
+    <string name="preset_dangdut_koplo">Dangdut/Koplo</string>
+    <string name="preset_mc_talk">Ngobrol/MC</string>
+    <string name="preset_custom">Kustom</string>
+
+    <!-- UI Labels & Accessibility -->
+    <string name="cd_app_logo">Ikon studio liveRSP</string>
+    <string name="cd_soundcard_status">Status koneksi soundcard audio</string>
+    <string name="cd_floating_drag">Geser panel mengambang</string>
+    <string name="cd_floating_collapse">Perkecil atau perbesar panel mengambang</string>
+    <string name="cd_floating_close">Tutup panel mengambang</string>
+    <string name="cd_lyrics_play_pause">Putar atau jeda lirik karaoke</string>
+    <string name="cd_lyrics_prev">Baris lirik sebelumnya</string>
+    <string name="cd_lyrics_next">Baris lirik berikutnya</string>
+
+    <!-- Floating Window -->
+    <string name="floating_header_title">liveRSP</string>
+    <string name="floating_status_live">ON AIR</string>
+    <string name="floating_status_bypass">BYPASS</string>
+    <string name="floating_lyrics_empty">Belum ada lirik. Muat file .lrc atau .txt dari aplikasi utama.</string>
+    <string name="floating_btn_bypass">Bypass</string>
+    <string name="floating_label_gain">Master</string>
+    <string name="floating_label_reverb">Reverb</string>
+</resources>

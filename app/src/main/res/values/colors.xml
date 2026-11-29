@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="studio_bg">#FF0B0E14</color>
+    <color name="studio_surface">#FF141923</color>
+    <color name="studio_surface_elevated">#FF1D2432</color>
+    <color name="studio_border">#FF2A3447</color>
+    <color name="studio_cyan">#FF00E5FF</color>
+    <color name="studio_magenta">#FFFF2A85</color>
+    <color name="studio_emerald">#FF00E676</color>
+    <color name="studio_amber">#FFFFB300</color>
+    <color name="studio_text_primary">#FFF1F5F9</color>
+    <color name="studio_text_secondary">#FF94A3B8</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
