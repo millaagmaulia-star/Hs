@@ -422,7 +422,7 @@ public:
         const int32_t inCh = mInputChannelCount;
 
         // Buang kelebihan antrean input jika menumpuk > 3x numFrames agar suara tidak pernah telat/bertubrukan
-        int32_t availableFrames = mInputStream->getFramesAvailable();
+       int32_t availableFrames = mInputStream->getFramesAvailable();
         if (availableFrames > numFrames * 3) {
             int32_t toDrop = availableFrames - numFrames;
             while (toDrop > 0) {
