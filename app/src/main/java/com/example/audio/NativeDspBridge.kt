@@ -31,9 +31,13 @@ object NativeDspBridge {
         if (!libraryLoaded) return
         nativeUpdateParameters(
             masterGain = params.masterGain,
-            lowDb = params.lowGainDb,
-            midDb = params.midGainDb,
-            highDb = params.highGainDb,
+            eq63HzDb = params.eq63HzDb,
+            eq160HzDb = params.eq160HzDb,
+            eq400HzDb = params.eq400HzDb,
+            eq1kHzDb = params.eq1kHzDb,
+            eq2_5kHzDb = params.eq2_5kHzDb,
+            eq6_3kHzDb = params.eq6_3kHzDb,
+            eq16kHzDb = params.eq16kHzDb,
             reverbMix = params.reverbMix,
             stereoWidth = params.stereoWidth,
             noiseGateEnabled = params.noiseGateEnabled,
@@ -48,11 +52,11 @@ object NativeDspBridge {
         }
         nativeGetMetrics(buffer)
         return AudioMetrics(
-            leftPeak = buffer[0].coerceIn(0f, 1f),
-            rightPeak = buffer[1].coerceIn(0f, 1f),
-            isEngineRunning = buffer[2] > 0.5f,
-            sampleRateHz = buffer[3].toInt().takeIf { it > 0 } ?: 48000,
-            xRunCount = buffer[4].toInt().coerceAtLeast(0)
+            leftPeak = buffer.get(0).coerceIn(0f, 1f),
+            rightPeak = buffer.get(1).coerceIn(0f, 1f),
+            isEngineRunning = buffer.get(2) > 0.5f,
+            sampleRateHz = buffer.get(3).toInt().takeIf { it > 0 } ?: 48000,
+            xRunCount = buffer.get(4).toInt().coerceAtLeast(0)
         )
     }
 
@@ -65,9 +69,13 @@ object NativeDspBridge {
     private external fun nativeStopEngine()
     private external fun nativeUpdateParameters(
         masterGain: Float,
-        lowDb: Float,
-        midDb: Float,
-        highDb: Float,
+        eq63HzDb: Float,
+        eq160HzDb: Float,
+        eq400HzDb: Float,
+        eq1kHzDb: Float,
+        eq2_5kHzDb: Float,
+        eq6_3kHzDb: Float,
+        eq16kHzDb: Float,
         reverbMix: Float,
         stereoWidth: Float,
         noiseGateEnabled: Boolean,
