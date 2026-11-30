@@ -289,6 +289,7 @@ public:
             mOutputStream->setBufferSizeInFrames(framesPerBurst * 2);
         }
 
-        bool inputOpened =
-            openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Stereo, oboe::SharingMode::Exclusive) ||
-            openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Mono, oboe::SharingMode::Exclusive) ||
+         bool inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Stereo, oboe::SharingMode::Exclusive);
+        if (!inputOpened) inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Mono, oboe::SharingMode::Exclusive);
+        if (!inputOpened) inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Stereo, oboe::SharingMode::Shared);
+        if (!inputOpened) inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Mono, oboe::SharingMode::Shared);
