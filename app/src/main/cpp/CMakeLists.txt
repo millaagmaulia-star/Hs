@@ -15,7 +15,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(oboe)
 
 add_library(liversp SHARED
-    native-lib.cpp
+    native-lib-v2.cpp
 )
 
 target_link_libraries(liversp
