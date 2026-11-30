@@ -23,20 +23,14 @@ constexpr int32_t kSampleRateInt = 48000;
 constexpr int32_t kMaxScratchFrames = 2048;
 constexpr float kPi = 3.14159265358979323846f;
 
-// -45 dB Noise Gate threshold -> 10^(-45/20)
 constexpr float kNoiseGateOpenThreshold = 0.005623413f;
-// -49 dB hysteresis close threshold to prevent vocal tail chattering
 constexpr float kNoiseGateCloseThreshold = 0.003548134f;
-// -1.0 dBFS Hard Limiter ceiling -> 10^(-1/20)
 constexpr float kLimiterCeiling = 0.891250938f;
 
 inline float flushDenormal(float x) {
     return (std::fabs(x) < 1.0e-18f) ? 0.0f : x;
 }
 
-// ============================================================================
-// Stereo Biquad Filter (Direct Form I / Transposed Direct Form II)
-// ============================================================================
 struct StereoBiquad {
     float b0 = 1.0f, b1 = 0.0f, b2 = 0.0f;
     float a1 = 0.0f, a2 = 0.0f;
@@ -121,9 +115,6 @@ struct StereoBiquad {
     }
 };
 
-// ============================================================================
-// Fixed-Allocation Freeverb-Style Stereo Reverb (4 Combs + 2 Allpass / ch)
-// ============================================================================
 template <size_t MaxSize>
 struct CombFilter {
     std::array<float, MaxSize> buffer{};
@@ -245,9 +236,6 @@ private:
     std::array<AllpassFilter<700>, 2> allpassR;
 };
 
-// ============================================================================
-// LiveRSP Full-Duplex Oboe + Real-Time C++ DSP Engine
-// ============================================================================
 class LiveRspEngine : public oboe::AudioStreamDataCallback,
                       public oboe::AudioStreamErrorCallback {
 public:
@@ -269,13 +257,10 @@ public:
         mXRunCount.store(0, std::memory_order_relaxed);
         resetDspState();
 
-        // 1. Open Output Stream (48kHz, Stereo, Float, LowLatency, Shared, Media)
         oboe::AudioStreamBuilder outBuilder;
         outBuilder.setDirection(oboe::Direction::Output)
             ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
             ->setSharingMode(oboe::SharingMode::Shared)
-            ->setUsage(oboe::Usage::Media)
-            ->setContentType(oboe::ContentType::Music)
             ->setFormat(oboe::AudioFormat::Float)
             ->setChannelCount(oboe::ChannelCount::Stereo)
             ->setSampleRate(kSampleRateInt)
@@ -293,3 +278,31 @@ public:
             return false;
         }
 
+        const int32_t framesPerBurst = mOutputStream->getFramesPerBurst();
+        if (framesPerBurst > 0) {
+            mOutputStream->setBufferSizeInFrames(framesPerBurst * 2);
+        }
+
+        if (!openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Stereo)) {
+            LOGW("Stereo input open failed, falling back to Mono input...");
+            if (!openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Mono)) {
+                LOGE("Failed to open Input stream (Stereo & Mono)");
+                mOutputStream->close();
+                mOutputStream.reset();
+                return false;
+            }
+            mInputChannelCount = 1;
+        } else {
+            mInputChannelCount = 2;
+        }
+
+        oboe::Result resIn = mInputStream->requestStart();
+        if (resIn != oboe::Result::OK) {
+            LOGE("Failed to start Input stream: %s", oboe::convertToText(resIn));
+            stopLocked();
+            return false;
+        }
+
+        primeInputStreamLocked();
+
+        oboe::Result resOut = mOutputStream->requestStart();
