@@ -10,14 +10,18 @@ enum class DspPreset(
         subtitle = "Vokal hangat & ruang lebar",
         defaultParams = DspParameters(
             masterGain = 1.05f,
-            lowGainDb = 1.5f,
-            midGainDb = 2.0f,
-            highGainDb = 3.0f,
-            reverbMix = 0.28f,
+            eq63HzDb = 1.0f,
+            eq160HzDb = 1.5f,
+            eq400HzDb = -0.5f,
+            eq1kHzDb = 1.5f,
+            eq2_5kHzDb = 2.5f,
+            eq6_3kHzDb = 3.0f,
+            eq16kHzDb = 2.0f,
+            reverbMix = 0.35f,
             stereoWidth = 1.25f,
             noiseGateEnabled = true,
             bypass = false,
-            activePreset = null // populated below
+            activePreset = null
         )
     ),
     DANGDUT_KOPLO(
@@ -25,10 +29,14 @@ enum class DspPreset(
         subtitle = "Bass punchy & cengkok jernih",
         defaultParams = DspParameters(
             masterGain = 1.15f,
-            lowGainDb = 4.0f,
-            midGainDb = 3.0f,
-            highGainDb = 4.5f,
-            reverbMix = 0.22f,
+            eq63HzDb = 4.5f,
+            eq160HzDb = 3.0f,
+            eq400HzDb = -1.5f,
+            eq1kHzDb = 2.0f,
+            eq2_5kHzDb = 3.5f,
+            eq6_3kHzDb = 4.5f,
+            eq16kHzDb = 3.0f,
+            reverbMix = 0.28f,
             stereoWidth = 1.40f,
             noiseGateEnabled = true,
             bypass = false,
@@ -40,9 +48,13 @@ enum class DspPreset(
         subtitle = "Suara fokus, kering & jelas",
         defaultParams = DspParameters(
             masterGain = 1.10f,
-            lowGainDb = -2.0f,
-            midGainDb = 3.5f,
-            highGainDb = 1.5f,
+            eq63HzDb = -3.0f,
+            eq160HzDb = -1.5f,
+            eq400HzDb = 0.5f,
+            eq1kHzDb = 3.0f,
+            eq2_5kHzDb = 3.5f,
+            eq6_3kHzDb = 1.5f,
+            eq16kHzDb = 0.5f,
             reverbMix = 0.0f,
             stereoWidth = 1.0f,
             noiseGateEnabled = true,
@@ -61,15 +73,23 @@ enum class DspPreset(
 
 data class DspParameters(
     val masterGain: Float = 1.05f,
-    val lowGainDb: Float = 1.5f,
-    val midGainDb: Float = 2.0f,
-    val highGainDb: Float = 3.0f,
-    val reverbMix: Float = 0.28f,
+    val eq63HzDb: Float = 1.0f,
+    val eq160HzDb: Float = 1.5f,
+    val eq400HzDb: Float = -0.5f,
+    val eq1kHzDb: Float = 1.5f,
+    val eq2_5kHzDb: Float = 2.5f,
+    val eq6_3kHzDb: Float = 3.0f,
+    val eq16kHzDb: Float = 2.0f,
+    val reverbMix: Float = 0.35f,
     val stereoWidth: Float = 1.25f,
     val noiseGateEnabled: Boolean = true,
     val bypass: Boolean = false,
     val activePreset: DspPreset? = DspPreset.POP_BALLAD
-)
+) {
+    val lowGainDb: Float get() = eq160HzDb
+    val midGainDb: Float get() = eq1kHzDb
+    val highGainDb: Float get() = eq6_3kHzDb
+}
 
 data class AudioMetrics(
     val leftPeak: Float = 0f,
