@@ -3,12 +3,14 @@ project("liversp")
 
 set(CMAKE_CXX_STANDARD 17)
 
-# Otomatis unduh Oboe
+set(OBOE_HOST "https://github.com")
+set(OBOE_REPO "${OBOE_HOST}/google/oboe.git")
+
 include(FetchContent)
 FetchContent_Declare(
     oboe
-    GIT_REPOSITORY https://github.com
-    GIT_TAG 1.9.3
+    GIT_REPOSITORY ${OBOE_REPO}
+    GIT_TAG main
 )
 FetchContent_MakeAvailable(oboe)
 
