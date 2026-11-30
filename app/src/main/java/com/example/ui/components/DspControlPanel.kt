@@ -5,17 +5,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -35,7 +36,6 @@ import com.example.ui.theme.StudioAmber
 import com.example.ui.theme.StudioCyan
 import com.example.ui.theme.StudioEmerald
 import com.example.ui.theme.StudioMagenta
-import com.example.ui.theme.StudioObsidian
 import com.example.ui.theme.StudioRackBorder
 import com.example.ui.theme.StudioRackElevated
 import com.example.ui.theme.StudioRackSurface
@@ -150,6 +150,7 @@ fun DspSignalChainBadges(
         )
 
         StaticDspChip(label = "HPF 80Hz", active = !bypass)
+        StaticDspChip(label = "7-Band EQ", active = !bypass)
         StaticDspChip(label = "M/S Widener", active = !bypass)
         StaticDspChip(label = "Limiter -1dB", active = true)
 
@@ -204,13 +205,22 @@ private fun StaticDspChip(label: String, active: Boolean) {
 fun DspSlidersCard(
     parameters: DspParameters,
     onMasterGainChange: (Float) -> Unit,
-    onLowDbChange: (Float) -> Unit,
-    onMidDbChange: (Float) -> Unit,
-    onHighDbChange: (Float) -> Unit,
+    onEqBandChange: (Int, Float) -> Unit,
+    onResetEqFlat: () -> Unit,
     onReverbMixChange: (Float) -> Unit,
     onStereoWidthChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val eqBands = listOf(
+        Triple(0, "63 Hz (Sub Bass)", parameters.eq63HzDb),
+        Triple(1, "160 Hz (Bass)", parameters.eq160HzDb),
+        Triple(2, "400 Hz (Low Mid)", parameters.eq400HzDb),
+        Triple(3, "1 kHz (Vocal Body)", parameters.eq1kHzDb),
+        Triple(4, "2.5 kHz (Presence)", parameters.eq2_5kHzDb),
+        Triple(5, "6.3 kHz (Clarity)", parameters.eq6_3kHzDb),
+        Triple(6, "16 kHz (Air/Treble)", parameters.eq16kHzDb)
+    )
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -224,7 +234,7 @@ fun DspSlidersCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "KONTROL DSP REAL-TIME",
+                text = "KONTROL DSP & EFEK VOKAL",
                 style = MaterialTheme.typography.labelMedium,
                 color = StudioTextSecondary
             )
@@ -240,102 +250,8 @@ fun DspSlidersCard(
             )
 
             DspParameterSlider(
-                label = "Low EQ (150 Hz)",
-                valueText = formatDbSigned(parameters.lowGainDb),
-                value = parameters.lowGainDb,
-                valueRange = -12f..12f,
-                accentColor = StudioEmerald,
-                testTag = "slider_low_eq",
-                onValueChange = onLowDbChange
-            )
-
-            DspParameterSlider(
-                label = "Mid EQ (1.5 kHz)",
-                valueText = formatDbSigned(parameters.midGainDb),
-                value = parameters.midGainDb,
-                valueRange = -12f..12f,
-                accentColor = StudioEmerald,
-                testTag = "slider_mid_eq",
-                onValueChange = onMidDbChange
-            )
-
-            DspParameterSlider(
-                label = "High EQ (10 kHz)",
-                valueText = formatDbSigned(parameters.highGainDb),
-                value = parameters.highGainDb,
-                valueRange = -12f..12f,
-                accentColor = StudioEmerald,
-                testTag = "slider_high_eq",
-                onValueChange = onHighDbChange
-            )
-
-            DspParameterSlider(
-                label = "Stereo Reverb",
+                label = "Stereo Reverb + Echo",
                 valueText = "${(parameters.reverbMix * 100f).roundToInt()}%",
                 value = parameters.reverbMix,
-                valueRange = 0f..0.40f,
+                valueRange = 0f..0.85f,
                 accentColor = StudioMagenta,
-                testTag = "slider_reverb_mix",
-                onValueChange = onReverbMixChange
-            )
-
-            DspParameterSlider(
-                label = "M/S Stereo Width",
-                valueText = String.format("%.2fx", parameters.stereoWidth),
-                value = parameters.stereoWidth,
-                valueRange = 1.0f..1.50f,
-                accentColor = StudioCyan,
-                testTag = "slider_stereo_width",
-                onValueChange = onStereoWidthChange
-            )
-        }
-    }
-}
-
-@Composable
-private fun DspParameterSlider(
-    label: String,
-    valueText: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    accentColor: Color,
-    testTag: String,
-    onValueChange: (Float) -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = StudioTextPrimary
-            )
-            Text(
-                text = valueText,
-                style = MaterialTheme.typography.labelMedium,
-                color = accentColor
-            )
-        }
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(testTag),
-            colors = SliderDefaults.colors(
-                thumbColor = accentColor,
-                activeTrackColor = accentColor,
-                inactiveTrackColor = StudioRackElevated
-            )
-        )
-    }
-}
-
-private fun formatDbSigned(db: Float): String {
-    val rounded = (db * 10f).roundToInt() / 10f
-    return if (rounded >= 0f) "+$rounded dB" else "$rounded dB"
-}
