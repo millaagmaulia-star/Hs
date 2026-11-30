@@ -76,21 +76,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun updateLowDb(db: Float) {
-        DspRepository.updateParameters(
-            parameters.value.copy(lowGainDb = db, activePreset = DspPreset.CUSTOM)
-        )
+    fun updateEqBand(bandIndex: Int, db: Float) {
+        val cur = parameters.value
+        val updated = when (bandIndex) {
+            0 -> cur.copy(eq63HzDb = db, activePreset = DspPreset.CUSTOM)
+            1 -> cur.copy(eq160HzDb = db, activePreset = DspPreset.CUSTOM)
+            2 -> cur.copy(eq400HzDb = db, activePreset = DspPreset.CUSTOM)
+            3 -> cur.copy(eq1kHzDb = db, activePreset = DspPreset.CUSTOM)
+            4 -> cur.copy(eq2_5kHzDb = db, activePreset = DspPreset.CUSTOM)
+            5 -> cur.copy(eq6_3kHzDb = db, activePreset = DspPreset.CUSTOM)
+            6 -> cur.copy(eq16kHzDb = db, activePreset = DspPreset.CUSTOM)
+            else -> cur
+        }
+        DspRepository.updateParameters(updated)
     }
 
-    fun updateMidDb(db: Float) {
+    fun resetEqFlat() {
         DspRepository.updateParameters(
-            parameters.value.copy(midGainDb = db, activePreset = DspPreset.CUSTOM)
-        )
-    }
-
-    fun updateHighDb(db: Float) {
-        DspRepository.updateParameters(
-            parameters.value.copy(highGainDb = db, activePreset = DspPreset.CUSTOM)
+            parameters.value.copy(
+                eq63HzDb = 0f,
+                eq160HzDb = 0f,
+                eq400HzDb = 0f,
+                eq1kHzDb = 0f,
+                eq2_5kHzDb = 0f,
+                eq6_3kHzDb = 0f,
+                eq16kHzDb = 0f,
+                activePreset = DspPreset.CUSTOM
+            )
         )
     }
 
