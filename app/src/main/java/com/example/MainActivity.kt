@@ -325,3 +325,136 @@ fun LiveRspStudioScreen(
         }
     }
 }
+@Composable
+private fun StudioHeader(
+    isEngineRunning: Boolean,
+    isNativeAvailable: Boolean
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.liversp_icon_fg),
+                contentDescription = stringResource(R.string.cd_app_logo),
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = StudioTextPrimary
+                )
+                Text(
+                    text = stringResource(R.string.app_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = StudioTextSecondary
+                )
+            }
+        }
+
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = if (isEngineRunning) StudioEmerald.copy(alpha = 0.16f) else StudioRackSurface,
+            border = BorderStroke(
+                1.dp,
+                if (isEngineRunning) StudioEmerald else StudioCyan.copy(alpha = 0.3f)
+            )
+        ) {
+            Text(
+                text = when {
+                    !isNativeAvailable -> "NDK N/A"
+                    isEngineRunning -> "LIVE DSP"
+                    else -> "READY"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isEngineRunning) StudioEmerald else StudioCyan,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StudioTransportBar(
+    isEngineRunning: Boolean,
+    isFloatingVisible: Boolean,
+    onToggleEngine: () -> Unit,
+    onToggleFloating: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = StudioRackSurface,
+        border = BorderStroke(1.dp, StudioCyan.copy(alpha = 0.18f))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(
+                    onClick = onToggleEngine,
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .testTag("toggle_engine_button"),
+                    contentPadding = PaddingValues(vertical = 12.dp, horizontal = 14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isEngineRunning) StudioCrimson else StudioCyan,
+                        contentColor = if (isEngineRunning) StudioTextPrimary else StudioObsidian
+                    )
+                ) {
+                    Icon(
+                        imageVector = if (isEngineRunning) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                        contentDescription = null
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = if (isEngineRunning) "Hentikan DSP" else "Aktifkan DSP",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = onToggleFloating,
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .testTag("toggle_floating_button"),
+                    contentPadding = PaddingValues(vertical = 12.dp, horizontal = 14.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = if (isFloatingVisible) {
+                            StudioMagenta.copy(alpha = 0.24f)
+                        } else {
+                            StudioCyan.copy(alpha = 0.16f)
+                        },
+                        contentColor = if (isFloatingVisible) StudioMagenta else StudioCyan
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Layers,
+                        contentDescription = null
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = if (isFloatingVisible) "Tutup Float" else "Floating Mode",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+        }
+    }
+}
