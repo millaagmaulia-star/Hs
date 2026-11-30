@@ -292,4 +292,327 @@ public:
          bool inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Stereo, oboe::SharingMode::Exclusive);
         if (!inputOpened) inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Mono, oboe::SharingMode::Exclusive);
         if (!inputOpened) inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Stereo, oboe::SharingMode::Shared);
-        if (!inputOpened) inputOpened = openInputStreamLocked(inputDeviceId, oboe::ChannelCount::Mono, oboe::SharingMode::Shared);
+             if (!inputOpened or !mInputStream) {
+            mOutputStream->close();
+            mOutputStream.reset();
+            return false;
+        }
+
+        mInputChannelCount = mInputStream->getChannelCount();
+        const int32_t inBurst = mInputStream->getFramesPerBurst();
+        if (inBurst > 0) {
+            mInputStream->setBufferSizeInFrames(inBurst * 2);
+        }
+
+        if (mInputStream->requestStart() != oboe::Result::OK) {
+            stopLocked();
+            return false;
+        }
+
+        primeInputStreamLocked();
+
+        if (mOutputStream->requestStart() != oboe::Result::OK) {
+            stopLocked();
+            return false;
+        }
+
+        mIsRunning.store(true, std::memory_order_release);
+        return true;
+    }
+
+    void stop() {
+        std::lock_guard<std::mutex> lock(mStreamMutex);
+        stopLocked();
+    }
+
+    void updateParameters(float masterGain, float eq63HzDb, float eq160HzDb,
+                          float eq400HzDb, float eq1kHzDb, float eq2_5kHzDb,
+                          float eq6_3kHzDb, float eq16kHzDb, float reverbMix,
+                          float stereoWidth, bool noiseGateEnabled,
+                          bool bypass, bool /*monitorEnabled*/) {
+        mMasterGain.store(std::clamp(masterGain, 0.0f, 2.5f));
+        mEq63Db.store(std::clamp(eq63HzDb, -12.0f, 12.0f));
+        mEq160Db.store(std::clamp(eq160HzDb, -12.0f, 12.0f));
+        mEq400Db.store(std::clamp(eq400HzDb, -12.0f, 12.0f));
+        mEq1kDb.store(std::clamp(eq1kHzDb, -12.0f, 12.0f));
+        mEq2_5kDb.store(std::clamp(eq2_5kHzDb, -12.0f, 12.0f));
+        mEq6_3kDb.store(std::clamp(eq6_3kHzDb, -12.0f, 12.0f));
+        mEq16kDb.store(std::clamp(eq16kHzDb, -12.0f, 12.0f));
+        mReverbMix.store(std::clamp(reverbMix, 0.0f, 0.85f));
+        mStereoWidth.store(std::clamp(stereoWidth, 1.0f, 1.50f));
+        mNoiseGateEnabled.store(noiseGateEnabled);
+        mBypass.store(bypass);
+        mEqDirty.store(true);
+    }
+
+    void getMetrics(float *outArray) {
+        *(outArray + 0) = mPeakLeft.load();
+        *(outArray + 1) = mPeakRight.load();
+        *(outArray + 2) = mIsRunning.load() ? 1.0f : 0.0f;
+        *(outArray + 3) = kSampleRate;
+        *(outArray + 4) = static_cast<float>(mXRunCount.load());
+    }
+
+    bool isRunning() const { return mIsRunning.load(); }
+        if (!inputOpened or !mInputStream) {
+            mOutputStream->close();
+            mOutputStream.reset();
+            return false;
+        }
+
+        mInputChannelCount = mInputStream->getChannelCount();
+        const int32_t inBurst = mInputStream->getFramesPerBurst();
+        if (inBurst > 0) {
+            mInputStream->setBufferSizeInFrames(inBurst * 2);
+        }
+
+        if (mInputStream->requestStart() != oboe::Result::OK) {
+            stopLocked();
+            return false;
+        }
+
+        primeInputStreamLocked();
+
+        if (mOutputStream->requestStart() != oboe::Result::OK) {
+            stopLocked();
+            return false;
+        }
+
+        mIsRunning.store(true, std::memory_order_release);
+        return true;
+    }
+
+    void stop() {
+        std::lock_guard<std::mutex> lock(mStreamMutex);
+        stopLocked();
+    }
+
+    void updateParameters(float masterGain, float eq63HzDb, float eq160HzDb,
+                          float eq400HzDb, float eq1kHzDb, float eq2_5kHzDb,
+                          float eq6_3kHzDb, float eq16kHzDb, float reverbMix,
+                          float stereoWidth, bool noiseGateEnabled,
+                          bool bypass, bool /*monitorEnabled*/) {
+        mMasterGain.store(std::clamp(masterGain, 0.0f, 2.5f));
+        mEq63Db.store(std::clamp(eq63HzDb, -12.0f, 12.0f));
+        mEq160Db.store(std::clamp(eq160HzDb, -12.0f, 12.0f));
+        mEq400Db.store(std::clamp(eq400HzDb, -12.0f, 12.0f));
+        mEq1kDb.store(std::clamp(eq1kHzDb, -12.0f, 12.0f));
+        mEq2_5kDb.store(std::clamp(eq2_5kHzDb, -12.0f, 12.0f));
+        mEq6_3kDb.store(std::clamp(eq6_3kHzDb, -12.0f, 12.0f));
+        mEq16kDb.store(std::clamp(eq16kHzDb, -12.0f, 12.0f));
+        mReverbMix.store(std::clamp(reverbMix, 0.0f, 0.85f));
+        mStereoWidth.store(std::clamp(stereoWidth, 1.0f, 1.50f));
+        mNoiseGateEnabled.store(noiseGateEnabled);
+        mBypass.store(bypass);
+        mEqDirty.store(true);
+    }
+
+    void getMetrics(float *outArray) {
+        *(outArray + 0) = mPeakLeft.load();
+        *(outArray + 1) = mPeakRight.load();
+        *(outArray + 2) = mIsRunning.load() ? 1.0f : 0.0f;
+        *(outArray + 3) = kSampleRate;
+        *(outArray + 4) = static_cast<float>(mXRunCount.load());
+    }
+
+    bool isRunning() const { return mIsRunning.load(); }
+    oboe::DataCallbackResult onAudioReady(oboe::AudioStream *, void *audioData, int32_t numFrames) override {
+        auto *out = static_cast<float *>(audioData);
+        if (!mInputStream or numFrames <= 0) {
+            std::memset(out, 0, static_cast<size_t>(numFrames) * 2 * sizeof(float));
+            return oboe::DataCallbackResult::Continue;
+        }
+
+        if (mEqDirty.exchange(false)) {
+            updateEqCoefficients(mEq63Db.load(), mEq160Db.load(), mEq400Db.load(),
+                                 mEq1kDb.load(), mEq2_5kDb.load(), mEq6_3kDb.load(), mEq16kDb.load());
+        }
+
+        const float masterGain = mMasterGain.load(), reverbMix = mReverbMix.load(), stereoWidth = mStereoWidth.load();
+        const bool gateEnabled = mNoiseGateEnabled.load(), bypass = mBypass.load();
+        const int32_t inCh = mInputChannelCount;
+
+        int32_t availableFrames = mInputStream->getAvailableFrames();
+        if (availableFrames > numFrames * 3) {
+            int32_t toDrop = availableFrames - numFrames;
+            while (toDrop > 0) {
+                auto r = mInputStream->read(mInputScratch.data(), std::min(toDrop, kMaxScratchFrames), 0);
+                if (!r or r.value() <= 0) break;
+                toDrop -= r.value();
+            }
+        }
+
+        int32_t framesRemaining = numFrames, outOffset = 0;
+        float blockPeakL = 0.0f, blockPeakR = 0.0f;
+
+        while (framesRemaining > 0) {
+            const int32_t chunkFrames = std::min(framesRemaining, kMaxScratchFrames);
+            auto readRes = mInputStream->read(mInputScratch.data(), chunkFrames, 0);
+            int32_t framesRead = readRes ? readRes.value() : 0;
+
+            if (framesRead < chunkFrames) {
+                std::memset(mInputScratch.data() + framesRead * inCh, 0, (chunkFrames - framesRead) * inCh * sizeof(float));
+                if (framesRead == 0) mXRunCount.fetch_add(1);
+            }
+
+            const float *scratchPtr = mInputScratch.data();
+            for (int32_t i = 0; i < chunkFrames; ++i) {
+                float left = (inCh == 2) ? *(scratchPtr + i * 2) : *(scratchPtr + i);
+                float right = (inCh == 2) ? *(scratchPtr + i * 2 + 1) : left;
+
+                if (!bypass) {
+                    if (gateEnabled) {
+                        const float det = std::max(std::fabs(left), std::fabs(right));
+                        if (det >= kNoiseGateOpenThreshold) mGateOpen = true;
+                        else if (det < kNoiseGateCloseThreshold) mGateOpen = false;
+                        const float tgt = mGateOpen ? 1.0f : 0.0f;
+                        mGateGain += ((tgt > mGateGain) ? kGateAttackCoeff : kGateReleaseCoeff) * (tgt - mGateGain);
+                        left *= mGateGain; right *= mGateGain;
+                    }
+
+                    mHpf.processStereo(left, right);
+                    mEq63.processStereo(left, right); mEq160.processStereo(left, right); mEq400.processStereo(left, right);
+                    mEq1k.processStereo(left, right); mEq2_5k.processStereo(left, right); mEq6_3k.processStereo(left, right);
+                    mEq16k.processStereo(left, right);
+                    mVocalEffect.processStereo(left, right, reverbMix);
+
+                    if (stereoWidth > 1.001f) {
+                        const float mid = 0.5f * (left + right);
+                        const float side = 0.5f * (left - right) * stereoWidth;
+                        left = mid + side; right = mid - side;
+                    }
+                }
+
+                left *= masterGain; right *= masterGain;
+                const float pk = std::max(std::fabs(left), std::fabs(right));
+                const float dLim = (pk > kLimiterCeiling) ? (kLimiterCeiling / pk) : 1.0f;
+                mLimiterGain += ((dLim < mLimiterGain) ? kLimiterAttackCoeff : kLimiterReleaseCoeff) * (dLim - mLimiterGain);
+                left = std::clamp(left * mLimiterGain, -kLimiterCeiling, kLimiterCeiling);
+                right = std::clamp(right * mLimiterGain, -kLimiterCeiling, kLimiterCeiling);
+
+                *(out + (outOffset + i) * 2) = left;
+                *(out + (outOffset + i) * 2 + 1) = right;
+                blockPeakL = std::max(blockPeakL, std::fabs(left));
+                blockPeakR = std::max(blockPeakR, std::fabs(right));
+            }
+            framesRemaining -= chunkFrames; outOffset += chunkFrames;
+        }
+
+        mPeakLeft.store(std::max(blockPeakL, mPeakLeft.load() * 0.86f));
+        mPeakRight.store(std::max(blockPeakR, mPeakRight.load() * 0.86f));
+        return oboe::DataCallbackResult::Continue;
+    }
+    void onErrorAfterClose(oboe::AudioStream *, oboe::Result error) override {
+        mIsRunning.store(false, std::memory_order_release);
+        if (error == oboe::Result::ErrorDisconnected and !mRestarting.exchange(true)) {
+            std::thread([this]() {
+                start(mInputDeviceId, mOutputDeviceId);
+                mRestarting.store(false);
+            }).detach();
+        }
+    }
+
+private:
+    bool openOutputStreamLocked(int32_t outputDeviceId, oboe::SharingMode sharingMode) {
+        oboe::AudioStreamBuilder outBuilder;
+        outBuilder.setDirection(oboe::Direction::Output)
+            ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+            ->setSharingMode(sharingMode)
+            ->setFormat(oboe::AudioFormat::Float)
+            ->setChannelCount(oboe::ChannelCount::Stereo)
+            ->setSampleRate(kSampleRateInt)
+            ->setDataCallback(this)
+            ->setErrorCallback(this);
+        if (outputDeviceId > 0) outBuilder.setDeviceId(outputDeviceId);
+        return (outBuilder.openStream(mOutputStream) == oboe::Result::OK and mOutputStream);
+    }
+
+    bool openInputStreamLocked(int32_t inputDeviceId, oboe::ChannelCount channels, oboe::SharingMode sharingMode) {
+        oboe::AudioStreamBuilder inBuilder;
+        inBuilder.setDirection(oboe::Direction::Input)
+            ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+            ->setSharingMode(sharingMode)
+            ->setInputPreset(oboe::InputPreset::Unprocessed)
+            ->setFormat(oboe::AudioFormat::Float)
+            ->setChannelCount(channels)
+            ->setSampleRate(kSampleRateInt);
+        if (inputDeviceId > 0) inBuilder.setDeviceId(inputDeviceId);
+        return (inBuilder.openStream(mInputStream) == oboe::Result::OK and mInputStream);
+    }
+
+    void primeInputStreamLocked() {
+        if (!mInputStream) return;
+        for (int i = 0; i < 8; ++i) {
+            auto r = mInputStream->read(mInputScratch.data(), 256, 0);
+            if (!r or r.value() <= 0) break;
+        }
+    }
+
+    void stopLocked() {
+        mIsRunning.store(false, std::memory_order_release);
+        if (mOutputStream) { mOutputStream->requestStop(); mOutputStream->close(); mOutputStream.reset(); }
+        if (mInputStream) { mInputStream->requestStop(); mInputStream->close(); mInputStream.reset(); }
+        mPeakLeft.store(0.0f); mPeakRight.store(0.0f);
+    }
+
+    void resetDspState() {
+        mHpf.reset(); mEq63.reset(); mEq160.reset(); mEq400.reset();
+        mEq1k.reset(); mEq2_5k.reset(); mEq6_3k.reset(); mEq16k.reset();
+        mVocalEffect.reset(); mGateGain = 0.0f; mGateOpen = false; mLimiterGain = 1.0f;
+    }
+
+    void updateEqCoefficients(float b63, float b160, float b400, float b1k, float b2_5k, float b6_3k, float b16k) {
+        mEq63.setLowShelf(63.0f, 0.7071f, b63, kSampleRate);
+        mEq160.setPeaking(160.0f, 1.4f, b160, kSampleRate);
+        mEq400.setPeaking(400.0f, 1.4f, b400, kSampleRate);
+        mEq1k.setPeaking(1000.0f, 1.4f, b1k, kSampleRate);
+        mEq2_5k.setPeaking(2500.0f, 1.4f, b2_5k, kSampleRate);
+        mEq6_3k.setPeaking(6300.0f, 1.4f, b6_3k, kSampleRate);
+        mEq16k.setHighShelf(16000.0f, 0.7071f, b16k, kSampleRate);
+    }
+
+    static constexpr float kGateAttackCoeff = 0.0206f;
+    static constexpr float kGateReleaseCoeff = 0.00026f;
+    static constexpr float kLimiterAttackCoeff = 0.35f;
+    static constexpr float kLimiterReleaseCoeff = 0.001f;
+
+    std::mutex mStreamMutex;
+    std::shared_ptr<oboe::AudioStream> mOutputStream, mInputStream;
+    int32_t mInputChannelCount = 2, mInputDeviceId = 0, mOutputDeviceId = 0;
+    std::array<float, kMaxScratchFrames * 2> mScratch{};
+    std::array<float, kMaxScratchFrames * 2> mInputScratch{};
+    StereoBiquad mHpf, mEq63, mEq160, mEq400, mEq1k, mEq2_5k, mEq6_3k, mEq16k;
+    StereoVocalEffect mEffect, mVocalEffect;
+    float mGateGain = 0.0f, mLimiterGain = 1.0f;
+    bool mGateOpen = false;
+    std::atomic<float> mMasterGain{1.0f}, mEq63Db{1.0f}, mEq160Db{1.5f}, mEq400Db{-0.5f};
+    std::atomic<float> mEq1kDb{1.5f}, mEq2_5kDb{2.5f}, mEq6_3kDb{3.0f}, mEq16kDb{2.0f};
+    std::atomic<float> mReverbMix{0.35f}, mStereoWidth{1.25f};
+    std::atomic<bool> mNoiseGateEnabled{true}, mBypass{false}, mEqDirty{true};
+    std::atomic<bool> mIsRunning{false}, mRestarting{false};
+    std::atomic<float> mPeakLeft{0.0f}, mPeakRight{0.0f};
+    std::atomic<int32_t> mXRunCount{0};
+};
+
+LiveRspEngine gEngine;
+} // namespace
+
+extern "C" {
+JNIEXPORT jboolean JNICALL Java_com_example_audio_NativeDspBridge_nativeStartEngine(JNIEnv *, jobject, jint inId, jint outId) {
+    return gEngine.start(inId, outId) ? JNI_TRUE : JNI_FALSE;
+}
+JNIEXPORT void JNICALL Java_com_example_audio_NativeDspBridge_nativeStopEngine(JNIEnv *, jobject) { gEngine.stop(); }
+JNIEXPORT void JNICALL Java_com_example_audio_NativeDspBridge_nativeUpdateParameters(
+    JNIEnv *, jobject, jfloat gain, jfloat b63, jfloat b160, jfloat b400, jfloat b1k,
+    jfloat b2_5k, jfloat b6_3k, jfloat b16k, jfloat rev, jfloat width, jboolean gate, jboolean bypass, jboolean mon) {
+    gEngine.updateParameters(gain, b63, b160, b400, b1k, b2_5k, b6_3k, b16k, rev, width, gate == JNI_TRUE, bypass == JNI_TRUE, mon == JNI_TRUE);
+}
+JNIEXPORT void JNICALL Java_com_example_audio_NativeDspBridge_nativeGetMetrics(JNIEnv *env, jobject, jfloatArray out) {
+    if (!out or env->GetArrayLength(out) < 5) return;
+    std::array<float, 5> m{}; gEngine.getMetrics(m.data());
+    env->SetFloatArrayRegion(out, 0, 5, m.data());
+}
+JNIEXPORT jboolean JNICALL Java_com_example_audio_NativeDspBridge_nativeIsRunning(JNIEnv *, jobject) {
+    return gEngine.isRunning() ? JNI_TRUE : JNI_FALSE;
+}
+}
