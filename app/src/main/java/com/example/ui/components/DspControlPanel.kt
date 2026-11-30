@@ -254,4 +254,102 @@ fun DspSlidersCard(
                 valueText = "${(parameters.reverbMix * 100f).roundToInt()}%",
                 value = parameters.reverbMix,
                 valueRange = 0f..0.85f,
-                accentColor = StudioMagenta,
+                accentColor = StudioMagenta,                testTag = "slider_reverb_mix",
+                onValueChange = onReverbMixChange
+            )            DspParameterSlider(
+                label = "M/S Stereo Width",
+                valueText = String.format("%.2fx", parameters.stereoWidth),
+                value = parameters.stereoWidth,
+                valueRange = 1.0f..1.50f,
+                accentColor = StudioCyan,
+                testTag = "slider_stereo_width",
+                onValueChange = onStereoWidthChange
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "7-BAND GRAPHIC EQUALIZER",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = StudioEmerald
+                )
+                OutlinedButton(
+                    onClick = onResetEqFlat,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    border = BorderStroke(1.dp, StudioEmerald.copy(alpha = 0.5f)),
+                    modifier = Modifier.height(30.dp)
+                ) {
+                    Text(
+                        text = "Reset Flat",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = StudioEmerald
+                    )
+                }
+            }
+
+            eqBands.forEach { (index, label, valueDb) ->
+                DspParameterSlider(
+                    label = label,
+                    valueText = formatDbSigned(valueDb),
+                    value = valueDb,
+                    valueRange = -12f..12f,
+                    accentColor = StudioEmerald,
+                    testTag = "slider_eq_band_$index",
+                    onValueChange = { newDb -> onEqBandChange(index, newDb) }
+                )
+            }
+
+        }
+    }
+}
+
+@Composable
+private fun DspParameterSlider(
+    label: String,
+    valueText: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    accentColor: Color,
+    testTag: String,
+    onValueChange: (Float) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = StudioTextPrimary
+            )
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.labelMedium,
+                color = accentColor
+            )
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(testTag),
+            colors = SliderDefaults.colors(
+                thumbColor = accentColor,
+                activeTrackColor = accentColor,
+                inactiveTrackColor = StudioRackElevated
+            )
+        )
+    }
+}
+
+private fun formatDbSigned(db: Float): String {
+    val rounded = (db * 10f).roundToInt() / 10f
+    return if (rounded >= 0f) "+$rounded dB" else "$rounded dB"
+}
