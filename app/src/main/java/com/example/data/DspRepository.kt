@@ -70,9 +70,9 @@ object DspRepository {
             val preset = DspPreset.entries.firstOrNull { it.name == presetName } ?: DspPreset.POP_BALLAD
             val loaded = DspParameters(
                 masterGain = prefs[KEY_MASTER_GAIN] ?: preset.defaultParams.masterGain,
-                lowGainDb = prefs[KEY_LOW_DB] ?: preset.defaultParams.lowGainDb,
-                midGainDb = prefs[KEY_MID_DB] ?: preset.defaultParams.midGainDb,
-                highGainDb = prefs[KEY_HIGH_DB] ?: preset.defaultParams.highGainDb,
+                eq160HzDb = prefs[KEY_LOW_DB] ?: preset.defaultParams.eq160HzDb,
+                eq1kHzDb = prefs[KEY_MID_DB] ?: preset.defaultParams.eq1kHzDb,
+                eq6_3kHzDb = prefs[KEY_HIGH_DB] ?: preset.defaultParams.eq6_3kHzDb,
                 reverbMix = prefs[KEY_REVERB_MIX] ?: preset.defaultParams.reverbMix,
                 stereoWidth = prefs[KEY_STEREO_WIDTH] ?: preset.defaultParams.stereoWidth,
                 noiseGateEnabled = prefs[KEY_NOISE_GATE] ?: true,
@@ -92,10 +92,15 @@ object DspRepository {
     fun updateParameters(next: DspParameters) {
         val clamped = next.copy(
             masterGain = next.masterGain.coerceIn(0f, 2.0f),
-            lowGainDb = next.lowGainDb.coerceIn(-12f, 12f),
-            midGainDb = next.midGainDb.coerceIn(-12f, 12f),
-            highGainDb = next.highGainDb.coerceIn(-12f, 12f),
-            reverbMix = next.reverbMix.coerceIn(0f, 0.40f),
+            eq63HzDb = next.eq63HzDb.coerceIn(-12f, 12f),
+            eq160HzDb = next.eq160HzDb.coerceIn(-12f, 12f),
+            eq400HzDb = next.eq400HzDb.coerceIn(-12f, 12f),
+            eq1kHzDb = next.eq1kHzDb.coerceIn(-12f, 12f),
+            eq2_5kHzDb = next.eq2_5kHzDb.coerceIn(-12f, 12f),
+            eq6_3kHzDb = next.eq6_3kHzDb.coerceIn(-12f, 12f),
+            eq16kHzDb = next.eq16kHzDb.coerceIn(-12f, 12f),
+            reverbMix = next.reverbMix.coerceIn(0f, 0.85f),
+
             stereoWidth = next.stereoWidth.coerceIn(1.0f, 1.50f)
         )
         _parameters.value = clamped
