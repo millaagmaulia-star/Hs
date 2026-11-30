@@ -255,3 +255,73 @@ fun LiveRspStudioScreen(
                         )
                     )
                 )
+                .padding(innerPadding)
+        ) {
+            val isWideLayout = maxWidth >= 840.dp
+            val scrollState = rememberScrollState()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Column(
+                    modifier = Modifier.widthIn(max = if (isWideLayout) 1120.dp else 640.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    StudioHeader(
+                        isEngineRunning = metrics.isEngineRunning,
+                        isNativeAvailable = viewModel.isNativeAvailable
+                    )
+
+                    SoundcardStatusBanner(
+                        status = soundcardStatus,
+                        isEngineRunning = metrics.isEngineRunning,
+                        onRefresh = viewModel::refreshSoundcards
+                    )
+
+                    StudioStereoMeter(
+                        metrics = metrics,
+                        bypass = parameters.bypass
+                    )
+
+                    PresetRack(
+                        activePreset = parameters.activePreset,
+                        onSelectPreset = viewModel::applyPreset
+                    )
+
+                    DspSignalChainBadges(
+                        noiseGateEnabled = parameters.noiseGateEnabled,
+                        bypass = parameters.bypass,
+                        onToggleNoiseGate = viewModel::toggleNoiseGate,
+                        onToggleBypass = viewModel::toggleBypass
+                    )
+
+                    DspSlidersCard(
+                        parameters = parameters,
+                        onMasterGainChange = viewModel::updateMasterGain,
+                        onEqBandChange = viewModel::updateEqBand,
+                        onResetEqFlat = viewModel::resetEqFlat,
+                        onReverbMixChange = viewModel::updateReverbMix,
+                        onStereoWidthChange = viewModel::updateStereoWidth
+                    )
+
+                    LyricsTeleprompterCard(
+                        lyrics = lyrics,
+                        onPickFile = {
+                            lyricsPickerLauncher.launch(arrayOf("text/*", "*/*"))
+                        },
+                        onTogglePlay = viewModel::toggleLyricsPlayPause,
+                        onPrevLine = viewModel::previousLyricLine,
+                        onNextLine = viewModel::nextLyricLine,
+                        onRestart = viewModel::restartLyrics
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}
