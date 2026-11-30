@@ -27,7 +27,7 @@ object NativeDspBridge {
         nativeStopEngine()
     }
 
-    fun updateParameters(params: DspParameters) {
+    fun updateParameters(params: DspParameters, monitorEnabled: Boolean = false) {
         if (!libraryLoaded) return
         nativeUpdateParameters(
             masterGain = params.masterGain,
@@ -37,7 +37,8 @@ object NativeDspBridge {
             reverbMix = params.reverbMix,
             stereoWidth = params.stereoWidth,
             noiseGateEnabled = params.noiseGateEnabled,
-            bypass = params.bypass
+            bypass = params.bypass,
+            monitorEnabled = monitorEnabled
         )
     }
 
@@ -70,7 +71,8 @@ object NativeDspBridge {
         reverbMix: Float,
         stereoWidth: Float,
         noiseGateEnabled: Boolean,
-        bypass: Boolean
+        bypass: Boolean,
+        monitorEnabled: Boolean
     )
 
     private external fun nativeGetMetrics(outMetrics: FloatArray)
