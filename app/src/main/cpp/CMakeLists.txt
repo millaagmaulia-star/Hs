@@ -1,22 +1,23 @@
 cmake_minimum_required(VERSION 3.22.1)
 project("liversp")
 
-find_package(oboe REQUIRED CONFIG)
+set(CMAKE_CXX_STANDARD 17)
 
-add_library(liversp SHARED
-    native-lib.cpp
+# Otomatis unduh Oboe tanpa perlu setting Prefab/Gradle
+include(FetchContent)
+FetchContent_Declare(
+    oboe
+    GIT_REPOSITORY https://github.com
+    GIT_TAG 1.9.3
 )
+FetchContent_MakeAvailable(oboe)
 
-target_compile_options(liversp PRIVATE
-    -std=c++17
-    -O3
-    -ffast-math
-    -Wall
-    -Wextra
+# Ganti nama_file_anda.cpp sesuai nama file C++ Anda
+add_library(liversp SHARED
+    nama_file_anda.cpp
 )
 
 target_link_libraries(liversp
-    oboe::oboe
+    oboe
     log
-    android
 )
